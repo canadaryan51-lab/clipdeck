@@ -270,6 +270,249 @@ def _find_clips(
     return out
 
 
+def _title_from_text(text: str, idx: int = 0) -> str:
+    first = text.split(".")[0].strip() if text else ""
+    if first and not first.endswith((".", "!", "?")):
+        first = first + "."
+    return first[:70] if first else f"Clip {idx + 1}"
+
+
+def _extract_audio(path: str) -> str:
+    out = str(Path(tempfile.gettempdir()) / f"clipdeck_audio_{uuid.uuid4().hex[:8]}.mp3")
+    r = subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-b:a",
+            "48k",
+            out,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0:
+        raise RuntimeError(f"ffmpeg audio extract failed: {r.stderr[-400:]}")
+    return out
+
+
+def _transcribe_env():
+    api_url = (
+        os.getenv("TRANSCRIBE_API_URL")
+        or os.getenv("LLM_API_URL")
+        or "https://api.openai.com/v1"
+    )
+    api_key = (
+        os.getenv("TRANSCRIBE_API_KEY")
+        or os.getenv("OPENAI_API_KEY")
+        or os.getenv("LLM_API_KEY")
+    )
+    model = os.getenv("TRANSCRIBE_MODEL", "whisper-1")
+    return api_url.rstrip("/"), api_key, model
+
+
+async def _transcribe_hosted(path: str) -> list:
+    api_url, api_key, model = _transcribe_env()
+    if not api_key:
+        raise RuntimeError(
+            "Hosted transcription is not configured. Set TRANSCRIBE_API_KEY "
+            "(or OPENAI_API_KEY / LLM_API_KEY) to enable /api/clips on this deployment."
+        )
+    import httpx
+
+    audio = await asyncio.to_thread(_extract_audio, path)
+    try:
+        with open(audio, "rb") as f:
+            files = {"file": (Path(audio).name, f, "audio/mpeg")}
+            data = {
+                "model": model,
+                "response_format": "verbose_json",
+                "timestamp_granularities[]": "segment",
+            }
+            async with httpx.AsyncClient(timeout=300) as client:
+                r = await client.post(
+                    f"{api_url}/audio/transcriptions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    files=files,
+                    data=data,
+                )
+        r.raise_for_status()
+        payload = r.json()
+    finally:
+        try:
+            os.remove(audio)
+        except Exception:
+            pass
+
+    segs = payload.get("segments") or []
+    out = []
+    for s in segs:
+        try:
+            out.append(
+                {
+                    "start": float(s.get("start", 0) or 0),
+                    "end": float(s.get("end", 0) or 0),
+                    "text": (s.get("text") or "").strip(),
+                }
+            )
+        except Exception:
+            continue
+    if not out and payload.get("text"):
+        text = str(payload["text"]).strip()
+        dur = _probe_duration(str(path)) or max(1.0, len(text) / 15.0)
+        out = [{"start": 0.0, "end": dur, "text": text}]
+    return out
+
+
+def _segments_text(segments: list, start: float, end: float) -> str:
+    parts = [
+        s.get("text", "")
+        for s in segments
+        if s.get("end", 0) > start and s.get("start", 0) < end and s.get("text")
+    ]
+    return " ".join(parts).strip()
+
+
+def _heuristic_clips(segments: list, min_sec: int, max_sec: int, count: int) -> list:
+    if not segments:
+        return []
+    min_sec = max(5, int(min_sec or 15))
+    max_sec = max(min_sec, int(max_sec or 90))
+    windows = []
+    i = 0
+    n = len(segments)
+    while i < n:
+        start = float(segments[i].get("start", 0) or 0)
+        end = start
+        parts = []
+        j = i
+        while j < n:
+            s = segments[j]
+            cand_end = float(s.get("end", end) or end)
+            if parts and (cand_end - start) > max_sec:
+                break
+            parts.append(s.get("text", ""))
+            end = cand_end
+            j += 1
+            if (end - start) >= min_sec:
+                break
+        text = " ".join(p for p in parts if p).strip()
+        if text and (end - start) >= 1:
+            windows.append(
+                {"start": round(start, 2), "end": round(start + min(end - start, max_sec), 2), "text": text}
+            )
+        i = j if j > i else i + 1
+    if len(windows) > count and count > 0:
+        step = len(windows) / count
+        windows = [windows[int(k * step)] for k in range(count)]
+    out = []
+    for idx, w in enumerate(windows):
+        dur = w["end"] - w["start"]
+        out.append(
+            {
+                "start": w["start"],
+                "end": w["end"],
+                "title": _title_from_text(w["text"], idx),
+                "text": w["text"],
+                "score": round(min(1.0, max(0.1, dur / max(1, max_sec))), 3),
+                "speakers": 1,
+            }
+        )
+    return out
+
+
+async def _llm_clips(segments: list, min_sec: int, max_sec: int, count: int, kind: str):
+    api_key = os.getenv("LLM_API_KEY")
+    if not api_key:
+        return None
+    api_url = os.getenv("LLM_API_URL", "https://api.openai.com/v1").rstrip("/")
+    model = os.getenv("LLM_MODEL", "gpt-4o-mini")
+    transcript = "\n".join(
+        f"[{float(s.get('start', 0) or 0):.1f}-{float(s.get('end', 0) or 0):.1f}] {s.get('text', '')}"
+        for s in segments
+    )[:12000]
+    prompt = (
+        f"You pick the best short video clips from a transcript of a {kind or 'Podcast'}. "
+        "Return JSON: {\"clips\":[{\"start\":seconds,\"end\":seconds,\"title\":short catchy title,\"text\":exact transcript text}]}. "
+        f"Pick up to {count} clips. Each clip must be between {min_sec} and {max_sec} seconds. "
+        "Use timestamps from the transcript. Return only JSON.\n\nTranscript:\n" + transcript
+    )
+    import httpx, json
+
+    try:
+        async with httpx.AsyncClient(timeout=120) as client:
+            r = await client.post(
+                f"{api_url}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "response_format": {"type": "json_object"},
+                },
+            )
+        r.raise_for_status()
+        data = json.loads(r.json()["choices"][0]["message"]["content"])
+        items = data.get("clips") or []
+        total_end = max((float(s.get("end", 0) or 0) for s in segments), default=0.0)
+        out = []
+        for it in items:
+            try:
+                st = float(it.get("start", 0))
+                en = float(it.get("end", 0))
+            except Exception:
+                continue
+            if en <= st:
+                continue
+            st = max(0.0, st)
+            en = min(en, total_end) if total_end else en
+            if en - st < 3:
+                continue
+            txt = str(it.get("text") or _segments_text(segments, st, en) or "").strip()
+            title = str(it.get("title") or "").strip() or _title_from_text(txt, len(out))
+            out.append(
+                {
+                    "start": round(st, 2),
+                    "end": round(en, 2),
+                    "title": title[:80],
+                    "text": txt,
+                    "score": round(min(1.0, max(0.1, (en - st) / max(1, max_sec))), 3),
+                    "speakers": 1,
+                }
+            )
+            if len(out) >= count:
+                break
+        return out or None
+    except Exception:
+        return None
+
+
+async def _find_clips_hosted(
+    path: str,
+    vid: str,
+    min_sec: int,
+    max_sec: int,
+    count: int,
+    kind: Optional[str] = "Podcast",
+) -> list:
+    if vid in TRANSCRIPT_CACHE and isinstance(TRANSCRIPT_CACHE[vid], list):
+        segments = TRANSCRIPT_CACHE[vid]
+    else:
+        segments = await _transcribe_hosted(path)
+        TRANSCRIPT_CACHE[vid] = segments
+    if not segments:
+        return []
+    llm = await _llm_clips(segments, min_sec, max_sec, count, kind or "Podcast")
+    if llm:
+        return llm
+    return _heuristic_clips(segments, min_sec, max_sec, count)
+
+
 def _ratio_tuple(ratio: Optional[str]):
     mapping = {"9:16": (9, 16), "1:1": (1, 1), "16:9": (16, 9)}
     return mapping.get(ratio or "9:16", (9, 16))
@@ -610,6 +853,13 @@ def _clip_text(clip: dict, video_id: Optional[str]) -> str:
     end = (clip or {}).get("end")
     if video_id and video_id in TRANSCRIPT_CACHE:
         tr = TRANSCRIPT_CACHE[video_id]
+        if isinstance(tr, list):
+            try:
+                if start is not None and end is not None:
+                    return _segments_text(tr, float(start), float(end))
+            except Exception:
+                pass
+            return " ".join(s.get("text", "") for s in tr).strip()
         try:
             if start is not None and end is not None:
                 return tr.text[int(start):] if False else tr.text
@@ -726,19 +976,29 @@ async def download(req: DownloadReq):
 async def clips(req: ClipsReq):
     try:
         path = _find_media(req.id)
-        result = await asyncio.to_thread(
-            _find_clips,
-            str(path),
-            req.id,
-            req.min or 15,
-            req.max or 90,
-            req.count or 5,
-            req.type,
-            req.ratio,
-            req.layout,
-            bool(req.subtitles),
-            req.language,
-        )
+        if CLIPS_AVAILABLE:
+            result = await asyncio.to_thread(
+                _find_clips,
+                str(path),
+                req.id,
+                req.min or 15,
+                req.max or 90,
+                req.count or 5,
+                req.type,
+                req.ratio,
+                req.layout,
+                bool(req.subtitles),
+                req.language,
+            )
+        else:
+            result = await _find_clips_hosted(
+                str(path),
+                req.id,
+                req.min or 15,
+                req.max or 90,
+                req.count or 5,
+                req.type,
+            )
         return {"clips": result}
     except Exception as e:
         raise HTTPException(status_code=400, detail={"error": str(e)})
