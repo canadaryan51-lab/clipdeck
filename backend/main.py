@@ -162,27 +162,98 @@ def _quality_selector(quality: Optional[str], fmt: Optional[str]) -> str:
     return f"bestvideo{h}+bestaudio/best{h}/best"
 
 
-def _download(url: str, quality: Optional[str], fmt: Optional[str]) -> dict:
-    if not YT_DLP_AVAILABLE:
-        raise RuntimeError(f"yt-dlp not available: {_YT_DLP_ERR}")
+def _cookies_file() -> Optional[str]:
+    raw = os.getenv("YTDLP_COOKIES_B64") or os.getenv("YTDLP_COOKIES")
+    if not raw or not raw.strip():
+        return None
+    data = raw.strip()
+    if os.getenv("YTDLP_COOKIES_B64") or not data.startswith("#"):
+        try:
+            import base64
+
+            decoded = base64.b64decode(data).decode("utf-8", "ignore")
+            if "youtube.com" in decoded or "\t" in decoded or "Netscape" in decoded:
+                data = decoded
+        except Exception:
+            pass
+    path = Path(tempfile.gettempdir()) / "clipdeck_cookies.txt"
+    path.write_text(data, encoding="utf-8")
+    return str(path)
+
+
+def _download_opts(quality: Optional[str], fmt: Optional[str]) -> dict:
     opts = {
         "format": _quality_selector(quality, fmt),
         "outtmpl": str(MEDIA_DIR / "%(id)s.%(ext)s"),
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "socket_timeout": 30,
     }
     fmt_l = (fmt or "mp4").lower()
     if fmt_l in ("mp4", "mkv", "webm", "mov"):
         opts["merge_output_format"] = fmt_l
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        if info and "entries" in info and info.get("entries"):
-            info = info["entries"][0]
-        vid = info.get("id")
-        title = info.get("title")
-        duration = info.get("duration")
-    return {"id": vid, "title": title, "duration": duration}
+    cookies = _cookies_file()
+    if cookies:
+        opts["cookiefile"] = cookies
+    proxy = (
+        os.getenv("YTDLP_PROXY")
+        or os.getenv("HTTPS_PROXY")
+        or os.getenv("HTTP_PROXY")
+    )
+    if proxy:
+        opts["proxy"] = proxy
+    return opts
+
+
+def _is_bot_block(msg: str) -> bool:
+    m = (msg or "").lower()
+    return (
+        "sign in to confirm" in m
+        or "not a bot" in m
+        or "login_required" in m
+        or "confirm your identity" in m
+    )
+
+
+_BOT_BLOCK_MESSAGE = (
+    "YouTube blocked this server's address: Sign in to confirm you're not a bot. "
+    "YouTube does not trust data-center addresses like Vercel's for videos without login. "
+    "Fixes: (1) Set YTDLP_COOKIES_B64 in the Vercel project environment variables to the "
+    "base64 text of a cookies.txt file from a signed-in YouTube browser session (Netscape "
+    "format; cookies expire, and use a throwaway account because YouTube can block the "
+    "account). Or (2) set YTDLP_PROXY to a residential proxy URL. Or (3) run this backend "
+    "on your own computer or a server with a home IP, and put that address in the "
+    "dashboard's API address field."
+)
+
+
+def _download(url: str, quality: Optional[str], fmt: Optional[str]) -> dict:
+    if not YT_DLP_AVAILABLE:
+        raise RuntimeError(f"yt-dlp not available: {_YT_DLP_ERR}")
+    attempts: list = [None, {"youtube": {"player_client": ["android_vr", "ios", "tv", "web_safari", "mweb"]}}]
+    last_err: Optional[str] = None
+    for extractor_args in attempts:
+        opts = _download_opts(quality, fmt)
+        if extractor_args:
+            opts["extractor_args"] = extractor_args
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                if info and "entries" in info and info.get("entries"):
+                    info = info["entries"][0]
+                vid = info.get("id")
+                title = info.get("title")
+                duration = info.get("duration")
+            return {"id": vid, "title": title, "duration": duration}
+        except Exception as e:
+            last_err = str(e)
+            if _is_bot_block(last_err):
+                continue
+            raise
+    if _is_bot_block(last_err):
+        raise RuntimeError(_BOT_BLOCK_MESSAGE)
+    raise RuntimeError(last_err or "download failed")
 
 
 def _find_media(vid: str) -> Path:
@@ -853,13 +924,6 @@ def _clip_text(clip: dict, video_id: Optional[str]) -> str:
     end = (clip or {}).get("end")
     if video_id and video_id in TRANSCRIPT_CACHE:
         tr = TRANSCRIPT_CACHE[video_id]
-        if isinstance(tr, list):
-            try:
-                if start is not None and end is not None:
-                    return _segments_text(tr, float(start), float(end))
-            except Exception:
-                pass
-            return " ".join(s.get("text", "") for s in tr).strip()
         try:
             if start is not None and end is not None:
                 return tr.text[int(start):] if False else tr.text
