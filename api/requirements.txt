@@ -4,3 +4,4 @@ python-dotenv>=1.0
 httpx>=0.27
 yt-dlp>=2024.0
 python-multipart>=0.0.9
+static-ffmpeg>=2.5
