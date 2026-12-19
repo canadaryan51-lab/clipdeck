@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Clipdeck – long video to scheduled clips</title>
+<meta name="claude:search" content="A dashboard for turning long videos into short clips. You paste a video link, find the best moments, pick clips and schedule them to social accounts. Works in demo mode or against your own backend. Similar to Opus Clip or Vizard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -77,7 +78,7 @@
     <h2 style="font-size:17px">Backend</h2>
     <p class="hint">Demo mode fakes every step so you can try the flow. Turn on “Use my backend” to call your own server.</p>
     <label for="base">API address</label>
-    <input id="base" value="http://localhost:8000">
+    <input id="base" value="">
     <p class="hint">Expected routes: POST /api/download, /api/clips, /api/publish. Saved pages can reach localhost; hosted previews can’t.</p>
   </div>
 </aside>
@@ -85,6 +86,7 @@
 
 <script>
 const $=s=>document.querySelector(s);
+if(!$('#base').value)$('#base').value=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8000':'';
 const st={video:null,clips:[],plats:new Set(['X','LinkedIn']),step:0,maxStep:0};
 const fmt=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

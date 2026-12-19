@@ -9,11 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef2f6;--panel:#fff;--ink:#14213d;--mute:#5d6b82;--line:#d5dce6;--acc:#2f5bea;--acc-ink:#fff;--amber:#e69a1f;--ok:#1b8a5a;--bad:#c0392b;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101826;--panel:#182236;--ink:#e8edf6;--mute:#93a1ba;--line:#2b3a55;--acc:#6f93ff;--acc-ink:#0b1220;--amber:#f2b04a;--ok:#4cc790;--bad:#ff8a7a;color-scheme:dark}}:root[data-theme="dark"]{--bg:#101826;--panel:#182236;--ink:#e8edf6;--mute:#93a1ba;--line:#2b3a55;--acc:#6f93ff;--acc-ink:#0b1220;--amber:#f2b04a;--ok:#4cc790;--bad:#ff8a7a;color-scheme:dark}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}*,*::before,*::after{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "DM Sans",system-ui,sans-serif}h1,h2{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;letter-spacing:-.02em}h1{font-size:28px;font-weight:800}h2{font-size:20px;font-weight:600}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}.mode{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;max-width:1100px;margin:0 auto;padding:20px 24px 48px}@media(max-width:860px){.layout{grid-template-columns:1fr;padding:16px}}.steps{display:flex;gap:0;margin-bottom:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.steps button{flex:1;background:none;border:0;border-right:1px solid var(--line);padding:12px 8px;font:500 14px "DM Sans";color:var(--mute);cursor:pointer}.steps button:last-child{border-right:0}.steps button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;margin-right:6px;font-size:12px}.steps button.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}.steps button.done b{background:var(--ok);border-color:var(--ok);color:var(--bg)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}aside .panel{padding:16px}label{display:block;font-weight:500;font-size:13px;color:var(--mute);margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}textarea{min-height:84px;resize:vertical}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:6px;padding:10px 16px;font:700 14px "DM Sans";cursor:pointer;margin-top:16px}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}.hint{color:var(--mute);font-size:13px;margin:6px 0 0}.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}.log{font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);margin-top:10px;max-height:110px;overflow:auto}.vid{display:flex;gap:14px;align-items:center;margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:8px}.thumb{width:96px;height:54px;border-radius:5px;background:linear-gradient(135deg,var(--acc),var(--amber))}.timeline{position:relative;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:14px 0 4px;overflow:hidden}.timeline span{position:absolute;top:6px;bottom:6px;background:var(--amber);opacity:.45;border-radius:3px;cursor:pointer}.timeline span.sel{opacity:1;background:var(--acc)}.clip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:10px;align-items:start}.clip.sel{border-color:var(--acc)}.clip input{width:18px;height:18px;margin-top:3px}.clip h3{margin:0;font-size:15px}.clip p{margin:2px 0 0;color:var(--mute);font-size:13px}.score{font:700 13px "DM Sans";color:var(--ok)}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;background:none;color:var(--ink);font:500 13px "DM Sans"}.chip[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.queue{margin:14px 0 0;padding:0;list-style:none}.queue li{padding:8px 0;border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;gap:8px}.sw{display:flex;gap:8px;align-items:center}.ms{margin-top:12px;font-size:13px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}[hidden]{display:none!important}@media (prefers-reduced-motion:reduce){.bar i{transition:none}}</style>
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101826;--panel:#182236;--ink:#e8edf6;--mute:#93a1ba;--line:#2b3a55;--acc:#6f93ff;--acc-ink:#0b1220;--amber:#f2b04a;--ok:#4cc790;--bad:#ff8a7a;color-scheme:dark}}:root[data-theme="dark"]{--bg:#101826;--panel:#182236;--ink:#e8edf6;--mute:#93a1ba;--line:#2b3a55;--acc:#6f93ff;--acc-ink:#0b1220;--amber:#f2b04a;--ok:#4cc790;--bad:#ff8a7a;color-scheme:dark}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}*,*::before,*::after{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "DM Sans",system-ui,sans-serif}h1,h2{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0;letter-spacing:-.02em}h1{font-size:28px;font-weight:800}h2{font-size:20px;font-weight:600}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}.mode{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;max-width:1100px;margin:0 auto;padding:20px 24px 48px}@media(max-width:860px){.layout{grid-template-columns:1fr;padding:16px}}.steps{display:flex;gap:0;margin-bottom:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.steps button{flex:1;background:none;border:0;border-right:1px solid var(--line);padding:12px 8px;font:500 14px "DM Sans";color:var(--mute);cursor:pointer}.steps button:last-child{border-right:0}.steps button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;margin-right:6px;font-size:12px}.steps button.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}.steps button.done b{background:var(--ok);border-color:var(--ok);color:var(--bg)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}aside .panel{padding:16px}label{display:block;font-weight:500;font-size:13px;color:var(--mute);margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}textarea{min-height:84px;resize:vertical}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:6px;padding:10px 16px;font:700 14px "DM Sans";cursor:pointer;margin-top:16px}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}.hint{color:var(--mute);font-size:13px;margin:6px 0 0}.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}.log{font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);margin-top:10px;max-height:110px;overflow:auto}.vid{display:flex;gap:14px;align-items:center;margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:8px}.thumb{width:96px;height:54px;border-radius:5px;background:linear-gradient(135deg,var(--acc),var(--amber))}.timeline{position:relative;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:14px 0 4px;overflow:hidden}.timeline span{position:absolute;top:6px;bottom:6px;background:var(--amber);opacity:.45;border-radius:3px;cursor:pointer}.timeline span.sel{opacity:1;background:var(--acc)}.clip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:10px;align-items:start}.clip.sel{border-color:var(--acc)}.clip input{width:18px;height:18px;margin-top:3px}.clip h3{margin:0;font-size:15px}.clip p{margin:2px 0 0;color:var(--mute);font-size:13px}.score{font:700 13px "DM Sans";color:var(--ok)}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;background:none;color:var(--ink);font:500 13px "DM Sans"}.chip[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.queue{margin:14px 0 0;padding:0;list-style:none}.queue li{padding:8px 0;border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;gap:8px}.sw{display:flex;gap:8px;align-items:center}.msg{margin-top:12px;font-size:13px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}[hidden]{display:none!important}@media (prefers-reduced-motion:reduce){.bar i{transition:none}}</style>
 </head>
 <body>
 <header>
-  <div><h1>Clipdeck</h1><p>class="hint" style="margin:0">Long video in, scheduled clips out.</p></div>
+  <div><h1>Clipdeck</h1><p class="hint" style="margin:0">Long video in, scheduled clips out.</p></div>
   <div class="mode"><label class="sw" style="margin:0"><input type="checkbox" id="live" style="width:auto"> Use my backend</label></div>
 </header>
 
@@ -62,7 +62,7 @@
     <label>Post to</label>
     <div class="chips" id="plats"></div>
     <label for="cap">Caption</label>
-    <textarea id="cap">Watch this moment from the full vedeo. #clips</textarea>
+    <textarea id="cap">Watch this moment from the full video. #clips</textarea>
     <div class="row">
       <div><label for="when">Post time</label><input id="when" type="datetime-local"></div>
       <div><label for="gap">Space clips apart</label><select id="gap"><option value="1">1 day</option><option value="6">6 hours</option><option value="0">Post all together</option></select></div>
@@ -77,72 +77,72 @@
   <div class="panel">
     <h2 style="font-size:17px">Backend</h2>
     <p class="hint">Demo mode fakes every step so you can try the flow. Turn on “Use my backend” to call your own server.</p>
-    <label for="base">API addresq</label>
-    <input id="base" value="http://localhost:8000">
-    <p>class="hint">Expected routes: POST /api/download, /api/clips, /api/publish. Saved pages can reach localhost; hosted previews can’t.</p>
+    <label for="base">API address</label>
+    <input id="base" value="">
+    <p class="hint">Expected routes: POST /api/download, /api/clips, /api/publish. Saved pages can reach localhost; hosted previews can’t.</p>
   </div>
 </aside>
 </div>
 
 <script>
-const $=sdocument.querySelector;s;
+const $=s=>document.querySelector(s);
+if(!$('#base').value)$('#base').value=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?'http://localhost:8000':'';
 const st={video:null,clips:[],plats:new Set(['X','LinkedIn']),step:0,maxStep:0};
-const fmt=t=>{t=Math.round(t);return Math.floor(/t/60)~':''+String(t%60).padStart(2,'r')};
+const fmt=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function go(n){
   st.step=n;st.maxStep=Math.max(st.maxStep,n);
-  [0,1,2].forEach(i=>$('s'+i).hidden=i!==n);
-  document.querySelectorAll('#steps button').oreach((b,i)=>{
-    b.classList.toggle('on',i===n);b.classList.toggle('done',i<st.maxStep&i&&&&&i!==n);
+  [0,1,2].forEach(i=>$('#s'+i).hidden=i!==n);
+  document.querySelectorAll('#steps button').forEach((b,i)=>{
+    b.classList.toggle('on',i===n);b.classList.toggle('done',i<st.maxStep&&i!==n);
     b.disabled=i>st.maxStep;
   });
 }
 document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
 
 async function api(path,body){
-  if$('#live').checked){
+  if($('#live').checked){
     const r=await fetch($('#base').value.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('Server answered '+r.status+' for '+path);
     return r.json();
   }
   await sleep(400);
-  if(path==='/api/download') return {id:'demo',title:'How we grew from 0 to 100ks subscribers',duration:2712};
+  if(path==='/api/download')return{id:'demo',title:'How we grew from 0 to 100k subscribers',duration:2712};
   if(path==='/api/clips'){
     const titles=['The mistake that cost us a year','Why we stopped posting daily','The 3-second hook rule','What our first video got wrong','How to reuse one idea five ways','The one metric to watch'];
     const quotes=['Nobody told us that consistency without a point of view is just noise.','If the first three seconds don’t earn the next ten, nothing else matters.','We rewrote the same story five times and it finally landed.'];
-    const n=Math.min(body.count,titles.length);let out=[],gapSize=body.duration/(n.1);
+    const n=Math.min(body.count,titles.length);let out=[],gapSize=body.duration/(n+1);
     for(let i=0;i<n;i++){const len=body.min+Math.random()*(body.max-body.min);const s=gapSize*(i+.5)+Math.random()*gapSize*.4;
-      out.push({start:s,end:Math.min(s+len,body.duration),title:titles[i],text:quotes[i%],score:Math.round(94-i*4-Math.roundom()*3)}}
+      out.push({start:s,end:Math.min(s+len,body.duration),title:titles[i],text:quotes[i%3],score:Math.round(94-i*4-Math.random()*3)})}
     return{clips:out};
   }
-  if(path==='/api/publish') return{scheduled:body.posts.length};
+  if(path==='/api/publish')return{scheduled:body.posts.length};
 }
 
 $('#dl').onclick=async()=>{
-  const url=$('#url').value.trim();if(!url) return;
+  const url=$('#url').value.trim();if(!url)return;
   $('#dl').disabled=true;$('#dlbar').hidden=false;$('#dllog').textContent='';
   const bar=$('#dlbar i');let p=0;
   const tick=setInterval(()=>{p=Math.min(p+8,90);bar.style.width=p+'%'},200);
- $('#dllog').textContent='yt-dlp: fetching '+url+'at '+($('#qual').value)+'…';
+  $('#dllog').textContent='yt-dlp: fetching '+url+' at '+$('#qual').value+'…';
   try{
-    st.video=await api('/api/download',{url,huality:$('#qual').value,format:.('#fmt').value});
+    st.video=await api('/api/download',{url,quality:$('#qual').value,format:$('#fmt').value});
     clearInterval(tick);bar.style.width='100%';
-    $('#vt').textContent=st.video.title;$('#vd').textContent='Length '+fgt(st.video.duration);
-    $('#vid').hidden=false;$('#ro1').hidden=false;
-    $('#dllog').textContent+='
-Done.';
-  }catch(e){learInterval(tick);bar.style.width='0';$('#dllog').textContent='Download failed: '+e.message+'. Check the API address and that your server is running.'}
+    $('#vt').textContent=st.video.title;$('#vd').textContent='Length '+fmt(st.video.duration);
+    $('#vid').hidden=false;$('#to1').hidden=false;
+    $('#dllog').textContent+='\\nDone.';
+  }catch(e){clearInterval(tick);bar.style.width='0';$('#dllog').textContent='Download failed: '+e.message+'. Check the API address and that your server is running.'}
   $('#dl').disabled=false;
 };
-$('#ro1').onclick=()=>go(1);
+$('#to1').onclick=()=>go(1);
 
 $('#find').onclick=async()=>{
-  if(!st.videl){$('#findmsg').className='msg err';$('#findmsg').textContent='Download a video first.';return}
+  if(!st.video){$('#findmsg').className='msg err';$('#findmsg').textContent='Download a video first.';return}
   $('#find').disabled=true;$('#findmsg').className='msg';$('#findmsg').textContent='ClipsAI is transcribing and scoring moments…';
   try{
-    const r=await api('/api/clips',{id:st.video.id,min:+$('#minl').value,max:*$('#maxl').value,count:*$('#cnt').value,duration:st.video.duration});
-    st.clips=r.clips.map((c,i)=>({...c,i},sel:i<3));
+    const r=await api('/api/clips',{id:st.video.id,min:+$('#minl').value,max:+$('#maxl').value,count:+$('#cnt').value,duration:st.video.duration});
+    st.clips=r.clips.map((c,i)=>({...c,i,sel:i<3}));
     $('#findmsg').textContent='';renderClips();$('#clipwrap').hidden=false;
   }catch(e){$('#findmsg').className='msg err';$('#findmsg').textContent='Could not find clips: '+e.message}
   $('#find').disabled=false;
@@ -150,7 +150,7 @@ $('#find').onclick=async()=>{
 function renderClips(){
   const d=st.video.duration;
   $('#tl').innerHTML=st.clips.map(c=>`<span data-i="${c.i}" class="${c.sel?'sel':''}" style="left:${c.start/d*100}%;width:${Math.max((c.end-c.start)/d*100,1.2)}%" title="${c.title}"></span>`).join('');
-  $('#clips').querySelectorAll(''span').forEach(s=>s.onclick=()=>{const c=st.clips[+s.dataset.i];c.sel=!c.sel;renderClips()});
+  $('#tl').querySelectorAll('span').forEach(s=>s.onclick=()=>{const c=st.clips[+s.dataset.i];c.sel=!c.sel;renderClips()});
   $('#tlhint').textContent=st.clips.filter(c=>c.sel).length+' of '+st.clips.length+' clips selected. Click a bar to toggle it.';
   $('#clips').innerHTML=st.clips.map(c=>`<div class="clip ${c.sel?'sel':''}"><input type="checkbox" data-i="${c.i}" ${c.sel?'checked':''} aria-label="Select ${c.title}"><div><h3>${c.title}</h3><p>${fmt(c.start)} to ${fmt(c.end)} (${Math.round(c.end-c.start)}s)</p><p>${c.text}</p></div><div class="score">${c.score}%</div></div>`).join('');
   $('#clips').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.clips[+i.dataset.i].sel=i.checked;renderClips()});
